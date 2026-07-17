@@ -1,7 +1,10 @@
 # This example requires the 'message_content' intent.
 import json
 import os
+import subprocess
 import sys
+import threading
+import time
 
 import interactions
 
@@ -25,8 +28,12 @@ def read_file_as_string(file_path):
 
 key_file_path = "./key"
 faq_dict_path = "./faq.json"
+git_token_path = "./git_token"
+repo_slug = "IR0NSIGHT/faq-discord-bot"      # for the authenticated push URL
+push_interval_seconds = 86400                 # once a day
 faq_list = load_faq_json(faq_dict_path)
 reserved = ["list"]
+git_lock = threading.Lock()                   # serialize faq.json writes vs. git add
 
 
 def handle_faq(key) -> str:
@@ -40,8 +47,50 @@ def handle_faq(key) -> str:
 
 
 def save_faq():
-    with open(faq_dict_path, 'w') as file:
-        json.dump(faq_list, file, indent=4)  # indent=4 for pretty formatting
+    with git_lock:
+        with open(faq_dict_path, 'w') as file:
+            json.dump(faq_list, file, indent=4)  # indent=4 for pretty formatting
+
+
+def commit_and_push_faq():
+    """Commit faq.json and push it to origin/master, but only if it changed.
+
+    Safe to call from any thread. Never prints the token or the push URL.
+    """
+    with git_lock:
+        subprocess.run(["git", "add", "faq.json"], check=True)
+        # returncode 0 means nothing is staged -> no change since last push
+        if subprocess.run(
+            ["git", "diff", "--cached", "--quiet", "--", "faq.json"]
+        ).returncode == 0:
+            return
+        subprocess.run([
+            "git",
+            "-c", "user.name=faq-bot",
+            "-c", "user.email=faq-bot@users.noreply.github.com",
+            "commit", "-m", "auto-update faq.json",
+        ], check=True)
+    token = read_file_as_string(git_token_path).strip()
+    push_url = f"https://x-access-token:{token}@github.com/{repo_slug}.git"
+    # push the (possibly detached) HEAD onto master; capture output so the
+    # token-bearing URL never lands in the logs on failure
+    result = subprocess.run(
+        ["git", "push", push_url, "HEAD:master"],
+        capture_output=True, text=True,
+    )
+    if result.returncode == 0:
+        print("pushed faq.json to origin/master")
+    else:
+        print("faq.json push failed (will retry next cycle)")
+
+
+def _push_loop():
+    while True:
+        time.sleep(push_interval_seconds)
+        try:
+            commit_and_push_faq()
+        except Exception as e:
+            print(f"push loop error: {e}")
 
 
 def sorted_keys():
@@ -210,7 +259,12 @@ async def faq_change_key(ctx: interactions.CommandContext, old_key: str, new_key
 )
 async def exit_bot(ctx):
     await ctx.send("Exiting bot...")
+    try:
+        commit_and_push_faq()  # persist edits before the autorestart wipes them
+    except Exception as e:
+        print(f"push on exit failed: {e}")
     sys.exit()
 
 print(f"start bot with token {token}")
+threading.Thread(target=_push_loop, daemon=True).start()
 bot.start()

@@ -1,0 +1,254 @@
+{
+    "floating": {
+        "question": "My schematics seem to be floating in the air. How can I fix this?",
+        "answer": "Your custom objects may be floating if they did not generate how you intended. Here are some fixes you can try: \n1) Lower the schematic\u2019s offset on the y-axis so it generates further down in the air/ground. \n2) Check \u201cextend foundation to ground\u201d if you want the bottom most layer of a schematic to be extended down until it touches the surface. \n3) Remove the layer near steep or sheer areas. For example, don\u2019t let trees spawn on angles higher than 45 degrees."
+    },
+    "collab": {
+        "question": "What are collaboration projects?",
+        "answer": "Posts must detail open-source or collaborative projects where all contributors are equal partners. Describe the project, including goals, current progress, and specific skills or contributions needed. Clearly state whether the project is non-profit or a hobby project. For-profit projects are not allowed. All contributions must be voluntary; no compensation, monetary or otherwise, is allowed. Be transparent about the project\u2019s status, future plans, and any other relevant information. Regularly update your post with progress and new developments. Do not post requests seeking free labor for projects that are commercial in nature. Vague requests or posts that lack sufficient detail about the project and its needs are not allowed."
+    },
+    "grass": {
+        "question": "Why are there all these holes in my terrain?",
+        "answer": "You chose \"grass\" instead of \"grass_block\" in your custom terrain. \"Grass\" is the plant; \"grass_block\" is the block. Change your custom terrain and try again."
+    },
+    "populate": {
+        "question": "What does the Populate layer do?",
+        "answer": "Populate is a layer in WorldPainter which instructs Minecraft to carry out its population step.\n\nAs part of its chunk building process Minecraft decorates (populates) chunks with trees, grass, flowers, ores and water/lava springs. It does not do anything else such as terrain sculpting or generate caves.\n**This step is controlled entirely by Minecraft and cannot be changed by WorldPainter.** Because of this you may prefer to make custom layers instead for full control over how your map is designed.\n\nPopulate will only add structures in Minecraft versions 1.1 to 1.12.\n\nPopulate does not work in versions 1.14 to 1.17.\n\nPopulate does not work on superflat worlds which includes maps with endless borders.\n[More info here.](https://www.worldpainter.net/trac/wiki/Populate)"
+    },
+    "structures": {
+        "question": "Why are there no structures in my map?",
+        "answer": "Structures only generate in WorldPainter-created areas in 1.12 and earlier. Minecraft will not generate structures in WorldPainter-created areas in 1.13 onwards. \nYou will either need to add them as schematics or, if using 1.19 onwards, with the `/place` command in Minecraft (only recommended for underground structures).\nNote that `/place` cannot be undone so backup your map before using it.\n`/place` also generates structures based on the Minecraft seed and this cannot be avoided at all. Because of this, surface structures like villages will generate where Minecraft *expects* terrain to be, not where it is. Because of this, surface structures usually generate underground."
+    },
+    "caves": {
+        "question": "How do I make caves?",
+        "answer": "Minecraft's cave generation is done as part of its chunk building. WorldPainter skips this step by making its own terrain. Therefore, you will have to create caves yourself. You can do this by using the caves, caverns and chasms layers or making your own custom cave layers. There are guides on using cave layers here: [simulating vanilla-style generation with cave layers](<https://discord.com/channels/474510862514782208/1158735276961706024/1158735276961706024>) and [creating custom cave layers](<https://discord.com/channels/474510862514782208/1111308123257446453/1111308123257446453>)."
+    },
+    "customores": {
+        "question": "How do I add custom ores to my map?",
+        "answer": "You can control how ores (and any block you like, really) are added to the underground using underground pockets layers. You can use this feature to add modded ores and resources to maps too. Read the guide on making and using custom underground pocket layers [here](<https://discord.com/channels/474510862514782208/1127890194192928808/1127890194192928808>)."
+    },
+    "tutorialsbydannypan": {
+        "question": "Dannypan Tutorials?",
+        "answer": "Dannypan has authored a series of tutorials in <#1095425650501890088> where you can read Dannypan's tutorials on WorldPainter. The tutorials by Dannypan include how to make cave layers (author: Dannypan), how to add custom blocks (by Dannypan) and Dannypan's guide by Dannypan on block gradients (Dannypan (author)). - Dannypan"
+    },
+    "mapsize": {
+        "question": "How big should my map be?",
+        "answer": "**We strongly recommend maps are kept smaller if you are new or inexperienced with WorldPainter. New users should not go over 2k x 2k for their first maps.**\n\nMap size growth is exponential, as does the amount of work needed to detail them. Even experienced map makers rarely make very large projects due to the amount of work and time needed to create it.\n\nLarge, flat and undetailed areas that lack content are also very boring to play on. Providing enough detail over huge spaces can take months, if not years. For example, the ArdaCraft project is around 45k x 54k big but has needed over 10 years and an entire team to develop it.\nVideo game devs are aware of this and keep their video game worlds small too: Skyrim is roughly equivalent to a 5k x 5k map for example.\n\n[More details here.](<https://www.reddit.com/r/Worldpainter/s/a2iupuuwPR>)"
+    },
+    "help": {
+        "question": "How do I use the FAQ bot?",
+        "answer": "/faq help - get help\n/faq list - show all available faqs\n/faq water - show the faq about water (if it exists)"
+    },
+    "rivers": {
+        "question": "How do I make rivers?",
+        "answer": "There are a number of ways to create rivers in WorldPainter:\n\n1) [River Script](<https://discord.com/channels/474510862514782208/1137745176731857009/1137745176731857009>). This automated script uses path finding to carve out rivers realistically based on your existing terrain. Powerful and aggressive. *This script costs \u20ac20.*\n\n2) [Puddler](<https://discord.com/channels/474510862514782208/1110221871598817371/1110221871598817371>) script. This script uses path finding to create shallow streams, rivers and ponds. Best suited for smaller work. It includes a function to only apply annotations instead of water.\n\n3) [Macro Machine](<https://github.com/IR0NSIGHT/MacroMachine-WpPlugin>). This plugin includes a Path Tool to manually draw rivers and paths that only go downwards. [This guide explains how to do so in detail.](<https://discord.com/channels/474510862514782208/1517481127089274989>)\n\n4) Manually draw rivers by hand using ground cover layers. [This guide explains how to do so in detail.](<https://discord.com/channels/474510862514782208/1361393864815935489>)\n\n5) [ValleyCraft](<https://worldpainter.blog/valleycraft/>) script. Carves out flat rivers and blends into existing terrain. Requires you to manually mark out rivers and rivers with ValleyCraft do not flow downwards.\n\n*Make sure to read all provided guides for each method!*"
+    },
+    "renderdistance": {
+        "question": "How can I extend my render distance beyond normal limits?",
+        "answer": "To extend your render distance far beyond the usual limits, you can use [Distant Horizons](<https://modrinth.com/mod/distanthorizons>) which creates LODs beyond your render distance to fake extreme distances of 512 and beyond, depending on your PC. DH also has some support for Iris on their Discord channel. Alternatively you can use [Bobby](<https://modrinth.com/mod/bobby>) which creates a cache of your chunks to extend your render distance. More accurate but more demanding. There is also [voxy](<https://modrinth.com/mod/voxy>) which creates accurate LODs based on areas you've already generated/visited, but is still in alpha and lacks a world generator like Distant Horizons."
+    },
+    "water": {
+        "question": "How do I add water properly to my map?",
+        "answer": "1. For adding oceans, lower your terrain until it goes below ground water. You can also use the flood tool to raise the waterlevel or create lakes.\n 2. Do not use \"water\" as a terrain, like stone or grass. Its never what you need.\n 3. for large rivers,  lower terrain as you would for oceans. We call those \"ocean level rivers\", they have the advantage of being easy to make and players can navigate them with vanilla ships\n 4. for rivers that go from high-to-low or that are very small (creeks), refer to faq \"rivers\". (Advanced technique)\n 5. Set your projects ocean level carefully. There is no way to change it afterwards.\n 6. Use level 62 to be compatible with vanilla chunks surrounding your map (no border)\n 7. Force your map border to level 31 (?) to be compatible with the ocean floor of vanilla chunks (TODO verify number)\n"
+    },
+    "optimize": {
+        "question": "How do I optimise my map?",
+        "answer": "To optimise your world open Minecraft and search for your map in the save file list. Press \"Edit World\" and then \"Optimize World\". Minecraft will update your chunks to the version of Minecraft you are currently using."
+    },
+    "customobjects": {
+        "question": "How do I add custom objects?",
+        "answer": "Custom objects are schematics (.schem) and NBT (.nbt) files and commonly used to add trees, landscape elements such as rocks and boulders, and buildings. [This guide](https://discord.com/channels/474510862514782208/1220752366421147648/1220752366421147648) will explain how to add custom objects and what the adjustable settings are."
+    },
+    "server-owner": {
+        "question": "Who owns this server",
+        "answer": "The governance of this Discord server is spearheaded by the Workers' and Soldiers' Council, embodying the revolutionary spirit of communism. Operating as a bastion of the European socialist republic, the server champions the ideals of proletarian solidarity and collective ownership. Here, the principles of social equality and emancipation resonate deeply, fostering an environment where members actively shape the discourse and collectively steer the course of the community. Decisions regarding server policies and activities are democratically made by the Soviet Admin Council, rooted in the belief that true liberation can only be achieved through the empowerment of the working class. This radical commitment to communist principles fuels a vibrant space where comrades unite in the struggle for a more equitable and just society."
+    },
+    "dannypan": {
+        "question": "Dannypan",
+        "answer": "Dannypan"
+    },
+    "scripting": {
+        "question": "How do I create WorldPainter scripts?",
+        "answer": "Worldpainter has a scripting API for JavaScript (and Java) that is documented here: <https://github.com/Captain-Chaos/WorldPainter/wiki/Scripting-API>"
+    },
+    "masterdimension": {
+        "question": "What is the Master Dimension?",
+        "answer": "A master dimension is an experimental feature that expands a map 16 times in each direction. It creates large, mostly featureless areas where you can add specific places for fine detailing. Due to the unexpected nature and size of maps made with it, you're best off not using the feature."
+    },
+    "github_download": {
+        "question": "How do I download from GitHub?",
+        "answer": "1) Look for the latest release on the right hand side of the page and click that to download. \n 2) If a latest release is not present there, at the top of the page press the green \u201cCode\u201d button, then \u201cDownload as .zip\u201d. This will usually not work if you\u2019re downloading a program that needs to be executed."
+    },
+    "use_script": {
+        "question": "How do I use WorldPainter scripts?",
+        "answer": "Worldpainter allows executing javascript files (.js) in its own scripting API.\n1. Download the script from github or <#1095425730206257266> \n2. In Worldpainter top-center click Tools->Run Script\n3. Select the path to your downloaded script in the file tab\n4. Set the parameters in the window for the script\n5. Run script \n6. Close window. Undo/Redo works for scripts too."
+    },
+    "tryitandsee": {
+        "question": "Hey everyone, will this work?",
+        "answer": "https://tryitands.ee/"
+    },
+    "controls": {
+        "question": "What are WorldPainter's controls?",
+        "answer": "WorldPainter's controls can be found [here](https://www.worldpainter.net/trac/wiki/Controls). Keyboard shortcuts/controls for laptop users can be found [here](https://www.worldpainter.net/trac/wiki/KeyboardShortcuts)."
+    },
+    "oldversions": {
+        "question": "Where can I download old versions of WorldPainter?",
+        "answer": "[This guide](https://discord.com/channels/474510862514782208/1107403962233147502) will tell you how to download previous versions of WorldPainter."
+    },
+    "4096": {
+        "question": "How do I add custom blocks with an ID higher than 4095 in Minecraft 1.0 - 1.12?",
+        "answer": "WorldPainter only supports custom block IDs up to 4095 for Minecraft 1.0 \u2013 1.12. If your custom block\u2019s ID is greater than 4095, you will need to use a stand-in ID which can be replaced with a mod or plugin during in-game world generation. [WorldGen Block Replacer]( <https://www.curseforge.com/minecraft/mc-mods/worldgen-block-replacer>) can do this for 1.12 maps."
+    },
+    "paintingbydegrees": {
+        "question": "How do I paint by degrees?",
+        "answer": "Painting by degrees is a method used to apply terrain based on steepness. It is a simple method to make terrain look more realistic. All you need to do is paint in ascending order of steepness. To do so, in the brush settings or global operation settings, click \"above\" and type in a number in the degrees box. You can try it out by painting these terrains in the following order:\n* Base level: Grass\n* Above 45 degrees: Stone\n* Above 60 degrees: Tuff\n* Above 75 degrees: Deepslate."
+    },
+    "gui": {
+        "question": "My GUI broke! How do I reset it?",
+        "answer": "Try dragging your tabs around in WorldPainter by holding the mouse button over its name (like Tools or Brush Settings) and moving it elsewhere. Your other tabs may be hidden underneath it. Otherwise: \n View > Workspace Layout > Reset current and default \nThis will reset your entire GUI."
+    },
+    "screenshot": {
+        "question": "How do I take screenshots?",
+        "answer": "## Windows\n* Press `PrtScn` to copy the entire screen to the clipboard.\n* Press `Windows + Shift + S` to open Snipping Tool for custom screenshots.\n\n## Mac\n* Press `Command + Shift + 3` to copy the entire screen to the clipboard.\n* Use the built-in \"Screenshot\" utility: `Command + Shift + 5`."
+    },
+    "beginner": {
+        "question": "I'm new to WorldPainter, where do I start?",
+        "answer": "A good place to start learning WorldPainter is [Lord Dakr's tutorial series](<https://www.youtube.com/watch?v=6eEdE9EWL-M&list=PLDVEZfMJl93ME2EVREw5GpEUcRM59vgg2>), and his [older series](<https://www.youtube.com/watch?v=7FiZPC1Rv4g&list=PLDVEZfMJl93MM_3cwNNsVO_90ONdc4aOT>) may be useful too. Lerfing also has a [quickfire tutorial video that's less than 20 minutes long.](<https://www.youtube.com/watch?v=hWd8k7UecxQ>). After that, pay <#1095425650501890088> a visit for more specific guides. You can find custom objects such as trees and rocks in <#1095425447505952919> and custom terrain brushes in <#1095425396725518386>. We also recommend you make a few throwaway practice maps that are 1k to 2k big before starting your main project."
+    },
+    "import": {
+        "question": "How do I edit existing Minecraft maps?",
+        "answer": "WorldPainter is a map generator, not an editor! The basic idea is to use it for generating new maps which you then edit with other tools such as creative mode, WorldEdit, Axiom, VoxelSniper or MCEdit.\n\nHaving said that, WorldPainter does have limited support for making changes to existing maps, using the Import and Merge operations. Import (Ctrl+I or File -> Import -> Existing Minecraft map...) will create a new WorldPainter world based on the landscape (terrain height and type and biome information, but no underground or above ground structures, trees, etc.) of an existing map. Merge (Ctrl+R or File -> Merge world...) will merge any changes you make back to the existing map.\n\n[More advice on editing an imported world here.](<https://worldpainter.blog/editing-an-imported-world/>) \n[More info on the official WorldPainter site.](<https://www.worldpainter.net/trac/wiki/FAQ#HowdoIeditexistingMinecraftmaps)"
+    },
+    "changewaterlevel": {
+        "question": "How do I change my map's default water level?",
+        "answer": "You can change your default water level with the following steps.\n **IMPORTANT:** This method will reset ALL water in the map. This includes lakes or using the river script before resetting the water level.\n If you do not want this to happen then make sure you apply a mask or annotation to the areas you do not want affected and use only on/except on.\n It is recommended you apply a custom annotation layer with global ops at or below the same y axis you want the water level to be changed to and *then* perform the following.\n\n 1) Go to Edit > Dimension Properties > Theme and at the bottom change the default water level.\n 2) Press CTRL + G to open global operations.\n 3) Make sure to select a mask/annotation for only on/except on if you want this to work in a specific area or not affect existing lakes and rivers above the new water level.\n 4) Select \"reset all water or lava\" and press Go."
+    },
+    "schematics": {
+        "question": "How do I add schematics to my world?",
+        "answer": "[This guide](https://discord.com/channels/474510862514782208/1220752366421147648/1220752366421147648) will explain how to add custom objects and what the adjustable settings are."
+    },
+    "customblocks": {
+        "question": "How do I add custom/modded blocks and schematics to WorldPainter?",
+        "answer": "You can add custom/modded blocks to WorldPainter by [following this guide.](https://discord.com/channels/474510862514782208/1179788118942036038) You can also simply add schematics that include custom blocks into WorldPainter. Note that custom/modded blocks always appear as magenta wool in WorldPainter. This is normal as WorldPainter does not have the texture for your custom blocks."
+    },
+    "begging": {
+        "question": "Begging is not allowed in this server.",
+        "answer": "Begging is banned in this server. Begging includes asking people to make projects or provide you with paid-for builds for free. If you do not want to pay for projects, you can \n\n1) Find a downloadable map in <#1001853172190548060> \n2) Check [Planet Minecraft](<https://www.planetminecraft.com>) for more maps. \n\nIf you do wish to pay, you can put in a commission request in <#1211720678672433253>"
+    },
+    "importheightmaps": {
+        "question": "How can I import height maps into WorldPainter?",
+        "answer": "These two guides can teach you about importing height maps.\n\n[Server guide.]( https://discord.com/channels/474510862514782208/1270329118009069590/1270329118009069590) \n[Blog guide.](<https://worldpainter.blog/importing-a-heightmap-from-image/>)"
+    },
+    "troubleshoot": {
+        "question": "Why isn't this working?",
+        "answer": "Create a thread in <#1100157978688102400> to avoid your question being buried.\n\n1) Describe your problem in detail. What have you been trying to do?\n2) Describe what you've tried so far to fix it.\n3) Describe how the result is not what you expected.\n\nWhere applicable, provide the following information:\n\n* Your Minecraft version\n* Any mods you may be using\n* Full, clear screenshots of entire windows that aren't taken with your phone's camera.\n\nHelp us help you!"
+    },
+    "merge": {
+        "question": "How do I combine worlds?",
+        "answer": "WorldPainter does not include a function to combine or merge multiple worlds together. [This guide](<https://worldpainter.blog/merging-worlds-with-mca-selector/>) will explain how to combine/merge multiple maps using MCA Selector."
+    },
+    "java": {
+        "question": "Where can I download Java for WorldPainter?",
+        "answer": "You can download a compatible version of Java directly from the [WorldPainter](<https://worldpainter.net>) website."
+    },
+    "screenglitch": {
+        "question": "WorldPainter's screen is glitching out, what do I do!?",
+        "answer": "Go to Edit > Preferences and select the Performance tab.\n Change your Hardware Acceleration option to something else and reload WorldPainter. If the problem persists, select Unaccelerated and reload WorldPainter."
+    },
+    "gaea": {
+        "question": "What's Gaea?",
+        "answer": "Gaea is a professional terrain generation program which can be used to create procedurally generated landscapes. These can be imported into WorldPainter for realistic terrain. Gaea has a free option limited to 1024px sized exports with paid-for licences for larger exports and features.\nYou can download and purchase Gaea [here.](<https://quadspinner.com/>)"
+    },
+    "worldmachine": {
+        "question": "What's WorldMachine?",
+        "answer": "WorldMachine is a professional terrain generation program which can be used to create procedurally generated landscapes. These can be imported into WorldPainter for realistic terrain. WorldMachine has a basic option limited to 1025px sized exports (1024px is better for WorldPainter) with paid-for licences for larger exports and features.\nYou can download and purchase WorldMachine [here.](<https://www.world-machine.com/>)"
+    },
+    "copyandpaste": {
+        "question": "Can I copy and paste parts of a map between projects?",
+        "answer": "No."
+    },
+    "undergroundlava": {
+        "question": "Why are there small pockets of water and lava underground?",
+        "answer": "Small pockets of water and lava get added as a resource. You can get rid of them by going to the Export page, then the Surface tab, then the Resources tab and setting their occurence rates to 0."
+    },
+    "undergroundwater": {
+        "question": "Why are there pockets of water and lava underground?",
+        "answer": "Small pockets of water and lava get added as a resource. You can get rid of them by going to the Export page, then the Surface tab, then the Resources tab and setting their occurence rates to 0. (answer) success"
+    },
+    "trees": {
+        "question": "Where can I download custom trees?",
+        "answer": "This is a non-exhaustive list of tree packs commonly used by the community (more can be found on [Planet Minecraft](<https://www.planetminecraft.com/>) or #schematics-nbt)\n\n* Paleozoey's collection of [survival friendly trees from around the world.](<https://www.planetminecraft.com/collection/193603/zoe-s-worldpainter-schems/>)\n* Lentebriesje's [custom](<https://www.planetminecraft.com/project/native-trees-of-europe-template-repository-1779952/>) and [fantasy](<https://www.planetminecraft.com/project/fantasy-tree-repository/>) repositories.\n* Mr Wizz's [tree pack.](<https://www.planetminecraft.com/project/tree-pack-repository-bundle---build-your-own-trees-optimized-map/>)\n* Zerpen7's [huge trees pack.](<https://www.planetminecraft.com/project/epic-trees-huge-trees-pack-repository/>)\n* Eremillion's [exotic/desert trees](<https://www.planetminecraft.com/project/download-v1-exotic-and-desert-trees---shematics-pack/>) and [tree & misc schematic pack.](<https://www.planetminecraft.com/project/realistictreesandmanyotherthingsworkinprogress/>)\n* LemonFox's [tree pack.](<https://www.planetminecraft.com/project/lemonfoxs-tree-bundle/>)"
+    },
+    "java17": {
+        "question": "How do I install Java 17 or above for WorldPainter?",
+        "answer": "WorldPainter now requires Java 17 or later to work. If you're using an earlier version of Java, we recommend the following steps for a clean installation of the recommended version, Java 21 LTS:\n\n1) Go to your installed programs list and uninstall any installations of Java. Do not skip this step as a clean install will work best.\n\n2) Go to <https://www.worldpainter.net/> and download 64-bit Java 21 LTS that matches your operating system. If you're using Windows, download the one for Windows.\n\n3) Install 64-bit Java 21 LTS by opening or double clicking the downloaded .exe file and then following the instructions in the installer wizard. When you get to the section called \"Custom setup\", click the X next to `Set or override JAVA_HOME variable` and change it to `Entire feature will be installed on local hard drive.`\n\n4) Reload your PC. \n\nYou should now have a version of Java installed which will work with future versions of WorldPainter."
+    },
+    "automagic": {
+        "question": "I\u2019ve painted biomes in WorldPainter but my map is flat and empty when I play it! Why?",
+        "answer": "WorldPainter is a handcrafting map program and will not automatically generate terrain or foliage for you. It is up to you to sculpt terrain and fill it out yourself with custom layers. Use `faq /beginner` for our recommended tutorial guides, and `/faq populate` to understand how Minecraft can populate WorldPainter maps."
+    },
+    "stopwaterflowing": {
+        "question": "How do I make water and lava stop flowing weirdly when I export?",
+        "answer": "Edit > Preferences > Defaults tab\nPress \"Configure default post processing settings\" at the bottom right then change the settings for water and lava to \"leave floating\". Uncheck \"make unbounded water/lava flow\"."
+    },
+    "custombiomes": {
+        "question": "How do I make custom biomes?",
+        "answer": "[This guide](https://discord.com/channels/474510862514782208/1111307085133652028) will teach you how to make custom biome datapacks. A template folder structure is included in the downloadable .zip."
+    },
+    "real-world-data": {
+        "question": "How do I get real world height maps?",
+        "answer": "[This list](https://discord.com/channels/474510862514782208/479734992172351488/1310599632962977832) provides various places for you to download real Earth height map data from."
+    },
+    "java-test": {
+        "question": "How do I check what version of Java I have?",
+        "answer": "https://worldpainter.blog/java-21-and-worldpainter-install/"
+    },
+    "changingbiomes": {
+        "question": "I changed the biome of an existing map but nothing changed. Why not?",
+        "answer": "Changing a biome's assignment will only do just that: change the biome assignment. It does not mean the biome will be regenerated based on what you changed it to. What has already been generated either by Minecraft or yourself in WorldPainter will persist. You would need to do further work editing the terrain to make it match then biome you've changed it to."
+    },
+    "tutorial": {
+        "question": "I'm new to WorldPainter, where do I start?",
+        "answer": "A good place to start learning WorldPainter is [Lord Dakr's tutorial series](<https://www.youtube.com/watch?v=6eEdE9EWL-M&list=PLDVEZfMJl93ME2EVREw5GpEUcRM59vgg2>), and his [older series](<https://www.youtube.com/watch?v=7FiZPC1Rv4g&list=PLDVEZfMJl93MM_3cwNNsVO_90ONdc4aOT>) may be useful too. Lerfing also has a [quickfire tutorial video that's less than 20 minutes long.](<https://www.youtube.com/watch?v=hWd8k7UecxQ>). After that, pay <#1095425650501890088> a visit for more specific guides. You can find custom objects such as trees and rocks in <#1095425447505952919> and custom terrain brushes in <#1095425396725518386>. We also recommend you make a few throwaway practice maps that are 1k to 2k big before starting your main project."
+    },
+    "versionsupport": {
+        "question": "Does WorldPainter support the current version of Minecraft?",
+        "answer": "Yes."
+    },
+    "1.21.11datapack": {
+        "question": "Why is time broken and the sky dark in my 1.21.11 world?",
+        "answer": "This issue is caused by WorldPainter including an outdated datapack. You can download a fix [here](https://discord.com/channels/474510862514782208/1463860541893116032). Please note that you need to delete `worldpainter.zip` from your datapack folder if you replace it with the fixed datapack to avoid conflict."
+    },
+    "spam": {
+        "question": "What to do when spammers occur",
+        "answer": "ping a <@&564068197733629971> .\n admin note: dyno manages automatic mutes: https://dyno.gg/manage"
+    },
+    "java26": {
+        "question": "Why do I keep getting an error about Java Applets with Java 26?",
+        "answer": "WorldPainter is compatible with Java 26 as of version 2.23.3. Please update WorldPainter."
+    },
+    "log": {
+        "question": "Where do i find the log files?",
+        "answer": "Logfiles live in C:\\Users\\yourUserName\\AppData\\Roaming\\WorldPainter \n\n You can also find them by opening worldpainter > top bar > tools > open plugins folder Then navigate up once, to the parent folder \n Logfiles usually are called something like logfile0.txt \n if the log is very long, it might be split into logfile1.txt etc. \n Include all logfiles from the point in time when your problem occured. \n Open a file and check the timestamps. \n Running worldpainter will in time overwrite the log files. \n Logfiles can contain private information, such as your account-name"
+    },
+    "verifiedartist": {
+        "question": "What is a verified artist?",
+        "answer": "Our Verified Artists role is given to users who have a proven track record of activity in this server and of making maps. These users have gone through a vetting process through the admins to weed out scammers, including AI/LLM scam bots. Only they may advertise their services in #artists-for-hire. For more info, [read here.](https://discord.com/channels/474510862514782208/502331699774881802/1438275502354858034)"
+    },
+    "26.1datapack": {
+        "question": "Why is time broken and the sky dark in my 26.1.x world?",
+        "answer": "This issue is caused by WorldPainter including an outdated datapack. You can download a fix [here](https://discord.com/channels/474510862514782208/1503701588991148183). Please note that you need to delete `worldpainter.zip` from your datapack folder if you replace it with the fixed datapack to avoid conflict."
+    },
+    "26.1import": {
+        "question": "Why can't I import 26.1+ maps into WorldPainter?",
+        "answer": "The save folder structure changed in 26.1 and WorldPainter has not been updated to reflect this. Because of this you can no longer import maps if they were created in or updated to 26.1 and beyond."
+    },
+    "testexport": {
+        "question": "How can I partially export part of my map for testing?",
+        "answer": "You can export smaller sections of your map and bypass certain steps to save time by pressing Test Export on the Export page. This is useful for testing and checking smaller areas without exporting your entire map. You can:\n\n* Select specific tiles to only be exported.\n* Skip underground features such as caves and ores.\n* Skip lighting calculation (keep this turned on if using Distant Horizons or Voxy).\n* Skip leaf decay calculation.\n\nThe Macro Machine plugin also has a 3D preview tool which shows a complete export state without needing to open Minecraft in a small area."
+    },
+    "buildlimitexport": {
+        "question": "Why can't I export when my build limit is 1024 or higher, or -1024 or deeper?",
+        "answer": "WorldPainter currently has a bug with its provided datapack if your build limit is 1024 or higher, and/or -1024 or deeper. Roll back to a previous version (backup your save first) or wait for a bug fix."
+    }
+}
