@@ -84,9 +84,9 @@ def handle_faq(faq_list, key) -> str:
         return format_faq_list(faq_list)
     if key in faq_list:
         out = _format_entry(faq_list, key)
-        # surface sibling keys the query is a prefix of (e.g. java -> java17, java-test)
+        # surface sibling keys that contain the query (e.g. import -> importheightmaps, 26.1import)
         related = sorted(k for k in faq_list
-                         if k != key and k.lower().startswith(key.lower()))
+                         if k != key and key.lower() in k.lower())
         if related:
             out += "\n\n_related: " + " ".join(f"`{k}`" for k in related) + "_"
         return out
