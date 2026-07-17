@@ -38,9 +38,21 @@ reserved = ["list"]
 git_lock = threading.Lock()                   # serialize faq.json writes vs. git add
 
 
+def format_faq_list() -> str:
+    keys = sorted(set(sorted_keys()))  # set() dedupes 'help'/'list' if also real entries
+    groups = {}
+    for k in keys:
+        first = k[0].upper() if k[0].isalpha() else "#"
+        groups.setdefault(first, []).append(k)
+    lines = [f"# {len(keys)} available faqs"]
+    for letter in sorted(groups):
+        lines.append(f"**{letter}**  " + " ".join(f"`{k}`" for k in groups[letter]))
+    return "\n".join(lines)
+
+
 def handle_faq(key) -> str:
     if key == "list":
-        return f"# {len(sorted_keys())} available faqs:\n```" + ", ".join(sorted_keys()) + "```"
+        return format_faq_list()
     if key in faq_list:
         faq = faq_list[key]
         return "## " + faq["question"] + "\nkey: "+key+ "\n" + faq["answer"]
