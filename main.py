@@ -56,7 +56,9 @@ def search_faq(query, limit=5):
     """Rank faq entries against a non-exact query, scoring key/question/answer.
     Returns [(key, score), ...] best first; empty if nothing clears the floor."""
     q = query.lower().strip()
-    q_words = [w for w in re.split(r"[^a-z0-9]+", q) if w]  # split on spaces, -, _ and punctuation
+    q_words = [w for w in re.split(r"[^a-z0-9]+", q) if w]  # split on spaces, -, _, . and punctuation
+    if len("".join(q_words)) < 2:  # ignore empty / punctuation-only / 1-char queries
+        return []
     n = len(q_words)
     results = {}
     for key, entry in faq_list.items():
