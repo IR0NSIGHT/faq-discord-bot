@@ -18,4 +18,12 @@ IR0NSIGHT/faq-discord-bot).
   kept for manual resolution.
 
 ## startup:
-pip install -r requirements.txt && python main.py
+Local: pip install -r requirements.txt && python main.py
+
+Server (ferox): ferox_startup.sh (in this repo) updates the checkout and keeps
+the bot running. Because a script cannot clone the repo it lives in, the panel
+runs this one-line bootstrap once, which then hands off to the in-repo script:
+
+    cd ~ && git clone https://github.com/IR0NSIGHT/faq-discord-bot.git 2>/dev/null; cd faq-discord-bot && bash ferox_startup.sh
+
+Restart from the panel to pick up changes to ferox_startup.sh itself.
