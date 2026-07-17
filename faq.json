@@ -131,10 +131,6 @@
         "question": "Begging is not allowed in this server.",
         "answer": "Begging is banned in this server. Begging includes asking people to make projects or provide you with paid-for builds for free. If you do not want to pay for projects, you can \n\n1) Find a downloadable map in <#1001853172190548060> \n2) Check [Planet Minecraft](<https://www.planetminecraft.com>) for more maps. \n\nIf you do wish to pay, you can put in a commission request in <#1211720678672433253>"
     },
-    "importheightmaps": {
-        "question": "How can I import height maps into WorldPainter?",
-        "answer": "These two guides can teach you about importing height maps.\n\n[Server guide.]( https://discord.com/channels/474510862514782208/1270329118009069590/1270329118009069590) \n[Blog guide.](<https://worldpainter.blog/importing-a-heightmap-from-image/>)"
-    },
     "troubleshoot": {
         "question": "Why isn't this working?",
         "answer": "Create a thread in <#1100157978688102400> to avoid your question being buried.\n\n1) Describe your problem in detail. What have you been trying to do?\n2) Describe what you've tried so far to fix it.\n3) Describe how the result is not what you expected.\n\nWhere applicable, provide the following information:\n\n* Your Minecraft version\n* Any mods you may be using\n* Full, clear screenshots of entire windows that aren't taken with your phone's camera.\n\nHelp us help you!"
@@ -250,5 +246,9 @@
     "painting-by-degrees": {
         "question": "How do I paint by degrees?",
         "answer": "Painting by degrees is a method used to apply terrain based on steepness. It is a simple method to make terrain look more realistic. All you need to do is paint in ascending order of steepness. To do so, in the brush settings or global operation settings, click \"above\" and type in a number in the degrees box. You can try it out by painting these terrains in the following order:\n* Base level: Grass\n* Above 45 degrees: Stone\n* Above 60 degrees: Tuff\n* Above 75 degrees: Deepslate."
+    },
+    "import-heightmap": {
+        "question": "How can I import height maps into WorldPainter?",
+        "answer": "These two guides can teach you about importing height maps.\n\n[Server guide.]( https://discord.com/channels/474510862514782208/1270329118009069590/1270329118009069590) \n[Blog guide.](<https://worldpainter.blog/importing-a-heightmap-from-image/>)"
     }
 }
