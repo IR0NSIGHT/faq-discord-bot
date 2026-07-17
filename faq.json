@@ -99,10 +99,6 @@
         "question": "How do I add custom blocks with an ID higher than 4095 in Minecraft 1.0 - 1.12?",
         "answer": "WorldPainter only supports custom block IDs up to 4095 for Minecraft 1.0 \u2013 1.12. If your custom block\u2019s ID is greater than 4095, you will need to use a stand-in ID which can be replaced with a mod or plugin during in-game world generation. [WorldGen Block Replacer]( <https://www.curseforge.com/minecraft/mc-mods/worldgen-block-replacer>) can do this for 1.12 maps."
     },
-    "paintingbydegrees": {
-        "question": "How do I paint by degrees?",
-        "answer": "Painting by degrees is a method used to apply terrain based on steepness. It is a simple method to make terrain look more realistic. All you need to do is paint in ascending order of steepness. To do so, in the brush settings or global operation settings, click \"above\" and type in a number in the degrees box. You can try it out by painting these terrains in the following order:\n* Base level: Grass\n* Above 45 degrees: Stone\n* Above 60 degrees: Tuff\n* Above 75 degrees: Deepslate."
-    },
     "gui": {
         "question": "My GUI broke! How do I reset it?",
         "answer": "Try dragging your tabs around in WorldPainter by holding the mouse button over its name (like Tools or Brush Settings) and moving it elsewhere. Your other tabs may be hidden underneath it. Otherwise: \n View > Workspace Layout > Reset current and default \nThis will reset your entire GUI."
@@ -250,5 +246,9 @@
     "buildlimitexport": {
         "question": "Why can't I export when my build limit is 1024 or higher, or -1024 or deeper?",
         "answer": "WorldPainter currently has a bug with its provided datapack if your build limit is 1024 or higher, and/or -1024 or deeper. Roll back to a previous version (backup your save first) or wait for a bug fix."
+    },
+    "painting-by-degrees": {
+        "question": "How do I paint by degrees?",
+        "answer": "Painting by degrees is a method used to apply terrain based on steepness. It is a simple method to make terrain look more realistic. All you need to do is paint in ascending order of steepness. To do so, in the brush settings or global operation settings, click \"above\" and type in a number in the degrees box. You can try it out by painting these terrains in the following order:\n* Base level: Grass\n* Above 45 degrees: Stone\n* Above 60 degrees: Tuff\n* Above 75 degrees: Deepslate."
     }
 }
