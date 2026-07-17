@@ -249,7 +249,10 @@ async def faq_set(ctx: interactions.CommandContext, key: str, type: str, text: s
     success = set_faq(key, entry)
     if success:
         push_faq_async(editor_name(ctx))
-    await ctx.send(f"{key} -> {text} ({type})\n{'success' if success else 'failed'}")
+        # echo the entry exactly as /faq would render it, for a direct feedback loop
+        await ctx.send(f"✅ updated `{key}` ({type}):\n" + handle_faq(faq_list, key))
+    else:
+        await ctx.send(f"failed to set `{key}` (reserved keyword)")
 
 
 @bot.command(
