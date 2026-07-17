@@ -23,6 +23,14 @@ Set log_channel_id in main.py to a channel ID (int) and the bot posts on startup
 None to disable. The bot needs send permission in that channel. Get the ID via
 Discord Developer Mode -> right-click channel -> Copy Channel ID.
 
+## testing search locally (no Discord):
+faq_core.py holds the Discord-independent search/format logic used by the bot.
+faq_cli.py queries it from the terminal:
+
+    python faq_cli.py <query>        # what /faq would reply
+    python faq_cli.py -s <query>     # ranked search scores
+    python faq_cli.py                # interactive (?<query> shows scores, 'list', Ctrl-C)
+
 ## startup:
 Local: pip install -r requirements.txt && python main.py
 
