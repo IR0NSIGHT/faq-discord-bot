@@ -84,6 +84,12 @@ def commit_and_push_faq():
         print("faq.json push failed (will retry next cycle)")
 
 
+def push_faq_async():
+    """Fire-and-forget commit+push after an edit, off the event loop thread so
+    the git/network call never blocks the bot. git_lock serializes overlaps."""
+    threading.Thread(target=commit_and_push_faq, daemon=True).start()
+
+
 def restart_if_remote_updated():
     """If origin/master moved ahead of us, exit so ferox_startup.sh restarts the
     bot and 'git reset --hard origin/master' picks up the new faq.json.
@@ -206,6 +212,8 @@ async def faq_set(ctx: interactions.CommandContext, key: str, type: str, text: s
     entry = get_def_faq(key)
     entry[type] = text.replace("\\n", "\n").replace("\\t", "\t")
     success = set_faq(key, entry)
+    if success:
+        push_faq_async()
     await ctx.send(f"{key} -> {text} ({type})\n{'success' if success else 'failed'}")
 
 
@@ -247,6 +255,8 @@ async def faq_show(ctx: interactions.CommandContext, key: str):
 )
 async def faq_del(ctx: interactions.CommandContext, key: str):
     success = del_faq(key)
+    if success:
+        push_faq_async()
     await ctx.send(f"delete {key}: {'success' if success else 'failed'}")
 
 
@@ -275,6 +285,7 @@ async def faq_change_key(ctx: interactions.CommandContext, old_key: str, new_key
         faq = faq_list[old_key]
         faq_list[new_key] = faq
         del_faq(old_key)
+        push_faq_async()
         await ctx.send(f"change {old_key} to {new_key}")
     else:
         await ctx.send(f"invalid key: {old_key}")
