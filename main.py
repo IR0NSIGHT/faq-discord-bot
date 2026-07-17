@@ -1,7 +1,9 @@
 # This example requires the 'message_content' intent.
 import asyncio
+import difflib
 import json
 import os
+import re
 import subprocess
 import sys
 import threading
@@ -50,14 +52,61 @@ def format_faq_list() -> str:
     return "\n".join(lines)
 
 
+def search_faq(query, limit=5):
+    """Rank faq entries against a non-exact query, scoring key/question/answer.
+    Returns [(key, score), ...] best first; empty if nothing clears the floor."""
+    q = query.lower().strip()
+    q_words = [w for w in re.split(r"\W+", q) if w]
+    n = len(q_words)
+    results = {}
+    for key, entry in faq_list.items():
+        k = key.lower()
+        question = str(entry.get("question", "")).lower()
+        answer = str(entry.get("answer", "")).lower()
+        # whole-query substring, field-weighted (key > question > answer)
+        if q == k:
+            score = 1.0
+        elif q in k:
+            score = 0.95
+        elif q in question:
+            score = 0.8
+        elif q in answer:
+            score = 0.6
+        else:
+            score = 0.0
+        # typo tolerance on the key name
+        score = max(score, difflib.SequenceMatcher(None, q, k).ratio() * 0.9)
+        # fraction of query words present per field (0 hits contributes nothing)
+        if n:
+            frac_k = sum(1 for w in q_words if w in k) / n
+            frac_q = sum(1 for w in q_words if w in question) / n
+            frac_a = sum(1 for w in q_words if w in answer) / n
+            score = max(score, 0.9 * frac_k, 0.7 * frac_q, 0.5 * frac_a)
+        if score >= 0.45:
+            results[key] = score
+    return sorted(results.items(), key=lambda kv: kv[1], reverse=True)[:limit]
+
+
+def _format_entry(key) -> str:
+    faq = faq_list[key]
+    return "## " + faq["question"] + "\nkey: " + key + "\n" + faq["answer"]
+
+
 def handle_faq(key) -> str:
     if key == "list":
         return format_faq_list()
     if key in faq_list:
-        faq = faq_list[key]
-        return "## " + faq["question"] + "\nkey: "+key+ "\n" + faq["answer"]
-    else:
-        return f"unknown argument {key}. try help"
+        return _format_entry(key)
+    # no exact match -> fuzzy full-text fallback
+    results = search_faq(key)
+    if not results:
+        return f"No FAQ found for '{key}'. Try `/faq list`."
+    best_key, best_score = results[0]
+    gap = best_score - (results[1][1] if len(results) > 1 else 0.0)
+    if best_score >= 0.75 and (len(results) == 1 or gap >= 0.15):
+        return f"_closest match for '{key}': `{best_key}`_\n" + _format_entry(best_key)
+    suggestions = " ".join(f"`{k}`" for k, _ in results)
+    return f"No exact match for '{key}'. Did you mean: {suggestions}\n(use `/faq <key>`)"
 
 
 def save_faq():
