@@ -37,7 +37,7 @@
     },
     "help": {
         "question": "How do I use the FAQ bot?",
-        "answer": "/faq help - get help\n/faq list - show all available faqs\n/faq water - show the faq about water (if it exists)"
+        "answer": "To get an answer, type `/faq` and then your topic.\nExample: `/faq water`\n\nYou do NOT have to type it perfectly:\n\u2022 Typos are fine \u2014 `/faq wattr` still finds `water`.\n\u2022 Spaces, dashes and underscores all work \u2014 `/faq real world data` finds `real-world-data`.\n\u2022 Only know part of it? Just type that \u2014 the bot shows the closest matches.\n\nOther commands:\n\u2022 `/faq list` \u2014 show every topic that exists.\n\nIf the bot replies with a list of suggestions, run `/faq` again using one of the `keys` it shows.\n\n(Mods only: `/faq_set`, `/faq_show`, `/faq_del`, `/faq_key` to manage entries.)"
     },
     "rivers": {
         "question": "How do I make rivers?",
