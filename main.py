@@ -84,11 +84,41 @@ def commit_and_push_faq():
         print("faq.json push failed (will retry next cycle)")
 
 
+def restart_if_remote_updated():
+    """If origin/master moved ahead of us, exit so ferox_startup.sh restarts the
+    bot and 'git reset --hard origin/master' picks up the new faq.json.
+
+    Must run AFTER commit_and_push_faq() so local edits are already on the remote
+    and can't be lost by the restart's reset --hard. If local and remote have
+    DIVERGED (both sides changed, e.g. our push was rejected), we do NOT restart,
+    because that would discard the local faq.json changes.
+    """
+    subprocess.run(["git", "fetch", "origin", "master"], check=True)  # public repo: no token needed
+    head = subprocess.run(
+        ["git", "rev-parse", "HEAD"], capture_output=True, text=True, check=True
+    ).stdout.strip()
+    remote = subprocess.run(
+        ["git", "rev-parse", "origin/master"], capture_output=True, text=True, check=True
+    ).stdout.strip()
+    if head == remote:
+        return  # already in sync
+    # remote differs; only restart when we can fast-forward to it (HEAD is an
+    # ancestor of origin/master) -> a pure remote update with no local divergence
+    if subprocess.run(
+        ["git", "merge-base", "--is-ancestor", "HEAD", "origin/master"]
+    ).returncode == 0:
+        print("origin/master updated; exiting so the restart picks up the new faq.json")
+        os._exit(0)  # sys.exit() from a non-main thread only kills the thread, not the process
+    else:
+        print("WARNING: local and origin/master diverged; not restarting (would lose local faq.json changes)")
+
+
 def _push_loop():
     while True:
         time.sleep(push_interval_seconds)
         try:
-            commit_and_push_faq()
+            commit_and_push_faq()          # 1. never lose local changes
+            restart_if_remote_updated()    # 2. pick up remote edits via restart
         except Exception as e:
             print(f"push loop error: {e}")
 
