@@ -17,6 +17,12 @@ IR0NSIGHT/faq-discord-bot).
   so a restart never throws away local faq.json changes; a genuine divergence is
   kept for manual resolution.
 
+## startup/shutdown messages:
+Set log_channel_id in main.py to a channel ID (int) and the bot posts on startup
+(once), on /faq_stop, and when it restarts to pick up a remote update. Leave it
+None to disable. The bot needs send permission in that channel. Get the ID via
+Discord Developer Mode -> right-click channel -> Copy Channel ID.
+
 ## startup:
 Local: pip install -r requirements.txt && python main.py
 

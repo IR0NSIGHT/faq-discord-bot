@@ -1,4 +1,5 @@
 # This example requires the 'message_content' intent.
+import asyncio
 import json
 import os
 import subprocess
@@ -31,6 +32,7 @@ faq_dict_path = "./faq.json"
 git_token_path = "./git_token"
 repo_slug = "IR0NSIGHT/faq-discord-bot"      # for the authenticated push URL
 push_interval_seconds = 86400                 # once a day
+log_channel_id = None                          # channel ID (int) for startup/shutdown messages; None disables them
 faq_list = load_faq_json(faq_dict_path)
 reserved = ["list"]
 git_lock = threading.Lock()                   # serialize faq.json writes vs. git add
@@ -134,6 +136,7 @@ def restart_if_remote_updated():
         ["git", "merge-base", "--is-ancestor", "HEAD", "origin/master"]
     ).returncode == 0:
         print("origin/master updated; exiting so the restart picks up the new faq.json")
+        announce_blocking("🔄 FAQ bot restarting to pick up a remote faq.json update")
         os._exit(0)  # sys.exit() from a non-main thread only kills the thread, not the process
     else:
         print("WARNING: local and origin/master diverged; not restarting (would lose local faq.json changes)")
@@ -181,6 +184,38 @@ def del_faq(key):
 token = read_file_as_string(key_file_path)
 bot = interactions.Client(token=token,
                           default_scope=474510862514782208)
+
+_bot_loop = None  # captured on_start so background threads can post to Discord
+
+
+async def announce(message):
+    """Post a message to the log channel (no-op if log_channel_id is unset)."""
+    if not log_channel_id:
+        return
+    try:
+        channel = await interactions.get(bot, interactions.Channel, object_id=log_channel_id)
+        await channel.send(message)
+    except Exception as e:
+        print(f"announce failed: {e}")
+
+
+def announce_blocking(message):
+    """Post to the log channel from a non-event-loop thread and wait for it,
+    so a message goes out before the caller exits the process."""
+    if not log_channel_id or _bot_loop is None:
+        return
+    try:
+        asyncio.run_coroutine_threadsafe(announce(message), _bot_loop).result(timeout=10)
+    except Exception as e:
+        print(f"announce_blocking failed: {e}")
+
+
+@bot.event
+async def on_start():
+    # on_start fires exactly once (unlike on_ready, which repeats on reconnect)
+    global _bot_loop
+    _bot_loop = asyncio.get_running_loop()
+    await announce("✅ FAQ bot started")
 
 
 @bot.command(
@@ -320,6 +355,7 @@ async def faq_change_key(ctx: interactions.CommandContext, old_key: str, new_key
 )
 async def exit_bot(ctx):
     await ctx.send("Exiting bot...")
+    await announce("🛑 FAQ bot shutting down (/faq_stop)")
     try:
         commit_and_push_faq()  # persist edits before the autorestart wipes them
     except Exception as e:
