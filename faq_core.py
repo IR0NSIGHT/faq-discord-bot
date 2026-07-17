@@ -83,7 +83,13 @@ def handle_faq(faq_list, key) -> str:
     if key == "list":
         return format_faq_list(faq_list)
     if key in faq_list:
-        return _format_entry(faq_list, key)
+        out = _format_entry(faq_list, key)
+        # surface sibling keys the query is a prefix of (e.g. java -> java17, java-test)
+        related = sorted(k for k in faq_list
+                         if k != key and k.lower().startswith(key.lower()))
+        if related:
+            out += "\n\n_related: " + " ".join(f"`{k}`" for k in related) + "_"
+        return out
     # no exact match -> fuzzy full-text fallback
     results = search_faq(faq_list, key)
     if not results:
