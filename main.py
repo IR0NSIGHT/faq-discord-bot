@@ -52,9 +52,11 @@ def save_faq():
             json.dump(faq_list, file, indent=4)  # indent=4 for pretty formatting
 
 
-def commit_and_push_faq():
+def commit_and_push_faq(editor=None):
     """Commit faq.json and push it to origin/master, but only if it changed.
 
+    If ``editor`` (a Discord username) is given, it becomes the git *author* so
+    the history records who edited the FAQ; the committer stays 'faq-bot'.
     Safe to call from any thread. Never prints the token or the push URL.
     """
     with git_lock:
@@ -64,12 +66,21 @@ def commit_and_push_faq():
             ["git", "diff", "--cached", "--quiet", "--", "faq.json"]
         ).returncode == 0:
             return
-        subprocess.run([
+        commit_cmd = [
             "git",
             "-c", "user.name=faq-bot",
             "-c", "user.email=faq-bot@users.noreply.github.com",
-            "commit", "-m", "auto-update faq.json",
-        ], check=True)
+            "commit",
+        ]
+        if editor:
+            # author = the Discord user who made the edit (audit trail).
+            # A '<email>' is required or git treats --author as a search pattern.
+            commit_cmd += ["--author", f"{editor} <{editor}@discord>"]
+            message = f"faq.json edit by {editor}"
+        else:
+            message = "auto-update faq.json"
+        commit_cmd += ["-m", message]
+        subprocess.run(commit_cmd, check=True)
     token = read_file_as_string(git_token_path).strip()
     push_url = f"https://x-access-token:{token}@github.com/{repo_slug}.git"
     # push the (possibly detached) HEAD onto master; capture output so the
@@ -84,10 +95,19 @@ def commit_and_push_faq():
         print("faq.json push failed (will retry next cycle)")
 
 
-def push_faq_async():
+def editor_name(ctx):
+    """Best-effort Discord username of whoever invoked the command, for the
+    commit author. Falls back across attribute shapes; 'unknown' if unavailable."""
+    author = getattr(ctx, "author", None)
+    user = getattr(author, "user", None) or getattr(ctx, "user", None)
+    username = getattr(user, "username", None) or getattr(author, "name", None)
+    return str(username).strip() if username else "unknown"
+
+
+def push_faq_async(editor=None):
     """Fire-and-forget commit+push after an edit, off the event loop thread so
     the git/network call never blocks the bot. git_lock serializes overlaps."""
-    threading.Thread(target=commit_and_push_faq, daemon=True).start()
+    threading.Thread(target=commit_and_push_faq, args=(editor,), daemon=True).start()
 
 
 def restart_if_remote_updated():
@@ -213,7 +233,7 @@ async def faq_set(ctx: interactions.CommandContext, key: str, type: str, text: s
     entry[type] = text.replace("\\n", "\n").replace("\\t", "\t")
     success = set_faq(key, entry)
     if success:
-        push_faq_async()
+        push_faq_async(editor_name(ctx))
     await ctx.send(f"{key} -> {text} ({type})\n{'success' if success else 'failed'}")
 
 
@@ -256,7 +276,7 @@ async def faq_show(ctx: interactions.CommandContext, key: str):
 async def faq_del(ctx: interactions.CommandContext, key: str):
     success = del_faq(key)
     if success:
-        push_faq_async()
+        push_faq_async(editor_name(ctx))
     await ctx.send(f"delete {key}: {'success' if success else 'failed'}")
 
 
@@ -285,7 +305,7 @@ async def faq_change_key(ctx: interactions.CommandContext, old_key: str, new_key
         faq = faq_list[old_key]
         faq_list[new_key] = faq
         del_faq(old_key)
-        push_faq_async()
+        push_faq_async(editor_name(ctx))
         await ctx.send(f"change {old_key} to {new_key}")
     else:
         await ctx.send(f"invalid key: {old_key}")
