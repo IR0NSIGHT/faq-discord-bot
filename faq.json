@@ -253,6 +253,6 @@
     },
     "schem-export": {
         "question": "How do i get my build in minecraft into a schematic file",
-        "answer": "!"
+        "answer": "use a program to pull out the build. We use one of these: WorldEdit, Axiom, Litematica.\n\nUsually its a minecraft mod\nIf you are playing on a multiplayer server, you usually have to ask the server admins how it works there."
     }
 }
