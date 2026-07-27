@@ -250,5 +250,9 @@
     "import-heightmap": {
         "question": "How can I import height maps into WorldPainter?",
         "answer": "These two guides can teach you about importing height maps.\n\n[Server guide.]( https://discord.com/channels/474510862514782208/1270329118009069590/1270329118009069590) \n[Blog guide.](<https://worldpainter.blog/importing-a-heightmap-from-image/>)"
+    },
+    "schem-export": {
+        "question": "How do i get my build in minecraft into a schematic file",
+        "answer": "!"
     }
 }
