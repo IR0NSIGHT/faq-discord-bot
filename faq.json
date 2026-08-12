@@ -257,6 +257,6 @@
     },
     "blending": {
         "question": "How do i properly blend terrain or biomes?",
-        "answer": "!"
+        "answer": "Dont use spraypaint. It looks unnatural, grass for example creates patches/islands, so do biomes.\n\nYou can get yourself some nice, patchy brushes ![here](https://discord.com/channels/474510862514782208/1537125928193499137)"
     }
 }
