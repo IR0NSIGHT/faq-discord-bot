@@ -261,6 +261,6 @@
     },
     "preview": {
         "question": "How can i quickly see my map looks good after export",
-        "answer": "!"
+        "answer": "The plugin <#1378754179710849234> has a 3d preview built into it. You select the area you want to see, the plugin exports it silently in the background and shows you the result.\n\n It is similar to a test-export but does not need minecraft and it supports automatic updates if you edit the map. \n\nUse it to verify water positions, schematic placement, layer results etc.\n\nAuto update does not catch if you edit layer settings. Click 'rerender' after changing settinsg"
     }
 }
