@@ -261,6 +261,6 @@
     },
     "preview": {
         "question": "How can i quickly see my map looks good after export",
-        "answer": "The plugin <#1378754179710849234> has a 3d preview built into it. You select the area you want to see, the plugin exports it silently in the background and shows you the result.\n\n It is similar to a test-export but does not need minecraft and it supports automatic updates if you edit the map. \n\nUse it to verify water positions, schematic placement, layer results etc.\n\nAuto update does not catch if you edit layer settings. Click 'rerender' after changing settinsg"
+        "answer": "The plugin <#1378754179710849234> has a 3d preview built into it.\n1. Install the plugin (see pinned post <#1378754179710849234> )\n2.Click the M tool to open MacroMachine Window\n3. Go to 3d Tab\n4. Select 3d tool in worldpainter\n5. Click the area you want to see.\n6. Render will appear in the MacroMachine window.\n\n the plugin exports the area silently in the background and shows you the result.\n\n It is similar to a test-export but does not need minecraft and it supports automatic updates if you edit the map. \n\nUse it to verify water positions, schematic placement, layer results etc.\n\nAuto update does not catch if you edit layer settings. Click 'rerender' after changing settings"
     }
 }
