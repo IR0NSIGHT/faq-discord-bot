@@ -265,6 +265,6 @@
     },
     "plugin-loader": {
         "question": "How do i install inofficial plugins?",
-        "answer": "Download the plugin .jar file, use the wp-plugin-loader created by dude and install it that way:\nhttps://www.patreon.com/wpdude/posts/worldpainter-v0-164248344"
+        "answer": "Download the plugin .jar file, use the wp-plugin-loader created by dude and install it that way:\nhttps://www.patreon.com/wpdude/posts/worldpainter-v0-164248344\nNote: Official plugins are signed and work without the installer. This means the worldpainter developer did look at the plugin at some point in history. This does not mean they are guarenteed to be safe tough.\n\nInofficial, unsigned plugins can come from anywhere, there is absolutely no guarantee that they dont contain malicious code."
     }
 }
