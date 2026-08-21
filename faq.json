@@ -264,7 +264,7 @@
         "answer": "The plugin <#1378754179710849234> has a 3d preview built into it.\n1. Install the plugin (see pinned post <#1378754179710849234> )\n2.Click the M tool to open MacroMachine Window\n3. Go to 3d Tab\n4. Select 3d tool in worldpainter\n5. Click the area you want to see.\n6. Render will appear in the MacroMachine window.\n\n the plugin exports the area silently in the background and shows you the result.\n\n It is similar to a test-export but does not need minecraft and it supports automatic updates if you edit the map. \n\nUse it to verify water positions, schematic placement, layer results etc.\n\nAuto update does not catch if you edit layer settings. Click 'rerender' after changing settings"
     },
     "plugin-loader": {
-        "question": "How do i install inofficial plugins?",
+        "question": "How do I install unofficial plugins?",
         "answer": "Download the plugin .jar file, use the wp-plugin-loader created by dude and install it that way:\nhttps://www.patreon.com/wpdude/posts/worldpainter-v0-164248344\nNote: Official plugins are signed and work without the installer. This means the worldpainter developer did look at the plugin at some point in history. This does not mean they are guarenteed to be safe tough.\n\nInofficial, unsigned plugins can come from anywhere, there is absolutely no guarantee that they dont contain malicious code."
     }
 }
