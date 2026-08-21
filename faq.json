@@ -265,6 +265,6 @@
     },
     "plugin-loader": {
         "question": "How do i install inofficial plugins?",
-        "answer": "!"
+        "answer": "Download the plugin .jar file, use the wp-plugin-loader created by dude and install it that way:\nhttps://www.patreon.com/wpdude/posts/worldpainter-v0-164248344"
     }
 }
