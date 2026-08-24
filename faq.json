@@ -256,7 +256,7 @@
         "answer": "use a program to pull out the build. We use one of these: WorldEdit, Axiom, Litematica.\n\nUsually its a minecraft mod\nIf you are playing on a multiplayer server, you usually have to ask the server admins how it works there."
     },
     "blending": {
-        "question": "How do i properly blend terrain or biomes?",
+        "question": "How can I make terrain or biome borders blend nicely?",
         "answer": "You can blend terrain where two terrains meet up using brushes that apply terrains as patches. Spray painted terrain looks noisy whereas patches blend nicely and look more natural. The same applies for biome borders.\n\nThese packs contain brushes that apply layers with perlin noise:\n\n* [Thijs' Cracks Pack](<https://discord.com/channels/474510862514782208/1227172503068217358>)\n* [IR0NSIGHT's Perlin Patches](<https://discord.com/channels/474510862514782208/1537125928193499137>)\n* [Dannypan's Perlin noise brushes](<https://discord.com/channels/474510862514782208/1215668030101524490>)"
     },
     "preview": {
