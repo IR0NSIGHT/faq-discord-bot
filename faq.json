@@ -257,7 +257,7 @@
     },
     "blending": {
         "question": "How do i properly blend terrain or biomes?",
-        "answer": "Dont use spraypaint. It looks unnatural, grass for example creates patches/islands, so do biomes.\n\nYou can get yourself some nice, patchy brushes ![here](https://discord.com/channels/474510862514782208/1537125928193499137)"
+        "answer": "You can blend terrain where two terrains meet up using brushes that apply terrains as patches. Spray painted terrain looks noisy whereas patches blend nicely and look more natural. The same applies for biome borders.\n\nThese packs contain brushes that apply layers with perlin noise:\n\n* [Thijs' Cracks Pack](<https://discord.com/channels/474510862514782208/1227172503068217358>)\n* [IR0NSIGHT's Perlin Patches](<https://discord.com/channels/474510862514782208/1537125928193499137>)\n* [Dannypan's Perlin noise brushes](<https://discord.com/channels/474510862514782208/1215668030101524490>)"
     },
     "preview": {
         "question": "How can i quickly see my map looks good after export",
