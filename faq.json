@@ -265,6 +265,6 @@
     },
     "plugin-loader": {
         "question": "How do I install unofficial plugins?",
-        "answer": "You can install plugins with the WP Plugin Loader created by dude. [Download the installer .jar here](<https://www.patreon.com/wpdude/posts/worldpainter-v0-164248344>) and install plugins via the installer.\nNOTE: Official plugins are signed by the WorldPainter developer and work without the installer. Plugins that can only be installed via this installer are unofficial and unsigned and there is no guarantee they do not contain malicious code. Install at your own risk."
+        "answer": "You can install plugins with the WP Plugin Loader created by dude. [Download the installer .jar here](<https://www.patreon.com/wpdude/posts/worldpainter-v0-164248344>) and install plugins via the installer.\nNOTE: Official plugins are signed by the WorldPainter developer and work without the installer. Plugins that can only be installed via this installer are unofficial and unsigned. Install at your own risk."
     }
 }
