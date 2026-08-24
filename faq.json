@@ -225,7 +225,7 @@
     },
     "verifiedartist": {
         "question": "What is a verified artist?",
-        "answer": "Our Verified Artists role is given to users who have a proven track record of activity in this server and of making maps. These users have gone through a vetting process through the admins to weed out scammers, including AI/LLM scam bots. Only they may advertise their services in #artists-for-hire.\n\nIf you wish to become a Verified Artist please contact a server moderator along with your portfolio for review.\n\nFor more info, [read here.](https://discord.com/channels/474510862514782208/502331699774881802/1438275502354858034)"
+        "answer": "Our Verified Artists role is given to users who have a proven track record of activity in this server and of making maps. These users have gone through a vetting process through the admins to weed out scammers, including AI/LLM scam bots. Only they may advertise their services in <#1123534952043122719> \n\nIf you wish to become a Verified Artist please contact a server moderator along with your portfolio for review.\n\nFor more info, [read here.](https://discord.com/channels/474510862514782208/502331699774881802/1438275502354858034)"
     },
     "26.1datapack": {
         "question": "Why is time broken and the sky dark in my 26.1.x world?",
