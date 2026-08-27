@@ -270,5 +270,9 @@
     "commissionsafety": {
         "question": "How can I stay safe when paying for a commission?",
         "answer": "If you are looking to hire an artist please consider commissioning someone with the Verified Artists role. These users have been vetted by moderators to confirm they are authentic artists.\n\nIf you receive DMs from people claiming to be artists but have little to no server activity, or a strange looking username, or mention they are \"actually a digital artist\", please do not give them your money but contact the server moderators instead. \n\nMake sure to research whoever offers services to you. Confirm portfolios are unique by doing reverse image searches on any provided portfolios. \n\n[More safety tips here.](<https://discord.com/channels/474510862514782208/1230777767747125339/1522596720968732857>)\n\n[More info on Verified Artists here.](<https://discord.com/channels/474510862514782208/502331699774881802/1438275502354858034>)"
+    },
+    "snow": {
+        "question": "How can I simulate snow fall in WorldPainter?",
+        "answer": "!"
     }
 }
