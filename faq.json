@@ -274,5 +274,9 @@
     "snow": {
         "question": "How can I simulate snow fall in WorldPainter?",
         "answer": "These tools can help you simulate snowfall for your maps:\n\n* dude's [Mountain Generator.](<https://www.patreon.com/wpdude/posts/mountain-v0-2-5-161979169>) This simulates snowfall in your map like WorldMachine or Gaea without needing to use those programs. Make a custom annotation layer called `dd_mg` and paint a big square of it where you want snow to be applied. Run the script, connect Input to Snow and select one of the presets from the drop down menu.\n\n* kr0wn's [Snowify script](<https://discord.com/channels/474510862514782208/1144767910628302939>). A quick way to get snowfall on your map but runs slowly on larger projects."
+    },
+    "custombrushes": {
+        "question": "How do I add custom brushes to WorldPainter?",
+        "answer": "!"
     }
 }
