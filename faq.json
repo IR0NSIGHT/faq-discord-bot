@@ -277,6 +277,6 @@
     },
     "custombrushes": {
         "question": "How do I add custom brushes to WorldPainter?",
-        "answer": "You can add custom brushes to WorldPainter by going to Tools > Open custom brushes folder... and adding them there.\n\nIf your custom brushes are in a zipped folder (.zip .rar or .7z format) then unzip the folder inside the custom brushes folder.\n\nBrushes can be organised by placing them in folders in the custom brushes folder."
+        "answer": "You can add custom brushes to WorldPainter by going to Tools > Open custom brushes folder... and adding them there.\n\nIf your custom brushes are in a zipped folder (.zip .rar or .7z format) then unzip the folder inside the custom brushes folder.\n\nBrushes can be organised by placing them in folders in the custom brushes folder.\n\nOur library of brushes can be found here: <#1095425396725518386>"
     }
 }
