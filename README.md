@@ -13,9 +13,10 @@ IR0NSIGHT/faq-discord-bot).
   faq.json edited directly on GitHub) it exits so ferox_startup.sh restarts it
   and picks up the update. If local and remote have diverged it stays running
   instead of discarding local edits.
-- ferox_startup.sh updates with 'git merge --ff-only' (not 'git reset --hard'),
-  so a restart never throws away local faq.json changes; a genuine divergence is
-  kept for manual resolution.
+- ferox_startup.sh updates from origin/master before every start. The json files
+  are the bot's memory: the server's version always stays, so faq.json edits made
+  on GitHub do not reach the running bot. All other files are overwritten by the
+  version from origin. Changes to tracked json files are committed locally first.
 
 ## startup/shutdown messages:
 Set log_channel_id in main.py to a channel ID (int) and the bot posts on startup
@@ -25,14 +26,16 @@ Discord Developer Mode -> right-click channel -> Copy Channel ID.
 
 ## moderation (keyword quotas):
 Create moderator.json next to main.py to limit how often a user may mention a
-keyword in a channel per month:
+keyword per month, counted across one or more channels:
 
     [
         {
             "username": "some_username",
             "user_id": "123456789012345678",
-            "channel_name": "showcase",
-            "channel_id": "474511280212803584",
+            "channels": [
+                { "name": "showcase", "id": "474511280212803584" },
+                { "name": "showcase-talk", "id": "943578707635871864" }
+            ],
             "keyword": "massif",
             "amount_per_month": 1
         }
@@ -41,9 +44,9 @@ keyword in a channel per month:
 - username: the user's Discord username (not the display name).
 - user_id: optional but recommended, usernames can be changed. If present, only
   the ID identifies the user and username is just for readability.
-- channel_name: for readability only, channel_id decides.
-- channel_id: ID of the channel. Threads and forum posts inside it count too.
-  Each channel needs its own rule and has its own quota.
+- channels: all of them share one quota. The id decides, the name is just for
+  readability. Threads and forum posts inside a channel count too. Use one rule
+  per user and keyword and list every channel there.
 - keyword: matched anywhere in the message text, ignoring case ("massif" also
   matches "Massifs"). One message counts once, however often it says the keyword.
 - amount_per_month: messages allowed per calendar month (UTC); 0 forbids the keyword.
@@ -59,10 +62,17 @@ Channel IDs:
 
 Further messages are copied to the mod log (mod_log_channel_id in main.py) with
 the reason, deleted, and the user is informed by DM. If the mod log can't be
-written, the message is not deleted. Edits to existing messages are not checked.
+written, the message is not deleted. Edits to existing messages are not checked
+automatically, use /faq_moderate_inspect for them.
 
 /faq_moderate (needs Manage Messages) lists every rule with its limit and the
 number of allowed messages so far this month. Only the caller sees the reply.
+
+/faq_moderate_inspect <message ID or link> (needs Manage Messages) applies the
+rules to a message the bot missed, e.g. while it was offline. It counts for the
+month it was posted in, or is deleted like any other if that quota is used up. A
+message never counts twice. An ID is searched in all moderated channels and their
+active threads; messages in archived threads need the link.
 
 Rules are read at startup, so restart the bot (/faq_stop) after changing them. An
 invalid moderator.json stops the bot from starting and prints the faulty rule.
@@ -86,10 +96,10 @@ faq_cli.py queries it from the terminal:
 ## startup:
 Local: pip install -r requirements.txt && python main.py
 
-Server (ferox): ferox_startup.sh (in this repo) updates the checkout and keeps
-the bot running. Because a script cannot clone the repo it lives in, the panel
-runs this one-line bootstrap once, which then hands off to the in-repo script:
+Server (ferox): upload ferox_startup.sh to /home/container, next to the
+faq-discord-bot folder, and let the panel run:
 
-    cd ~ && git clone https://github.com/IR0NSIGHT/faq-discord-bot.git 2>/dev/null; cd faq-discord-bot && bash ferox_startup.sh
+    chmod +x ferox_startup.sh && ./ferox_startup.sh
 
-Restart from the panel to pick up changes to ferox_startup.sh itself.
+It clones the repo if needed, updates it and keeps the bot running. After changing
+ferox_startup.sh in the repo, upload it again.

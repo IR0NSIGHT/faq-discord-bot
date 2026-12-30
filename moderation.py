@@ -4,17 +4,17 @@ Pure stdlib only, like faq_core.py, so it can be used without a bot token or net
 """
 import json
 import os
+import re
 from dataclasses import dataclass
 from typing import Optional
 
 
 @dataclass(frozen=True)
 class Rule:
-    """The user may post `keyword` in the channel at most `amount_per_month` times."""
+    """The user may post `keyword` at most `amount_per_month` times in all `channels` together."""
     username: str
     user_id: Optional[int]  # None: the user is identified by username instead
-    channel_name: str       # only for human readers, channel_id decides
-    channel_id: int
+    channels: dict          # {channel ID: name}, the names are only for human readers
     keyword: str
     amount_per_month: int
 
@@ -36,15 +36,17 @@ def _parse_id(entry, field) -> int:
 def _parse_rule(entry) -> Rule:
     username = str(entry["username"]).strip().lstrip("@").lower()
     user_id = _parse_id(entry, "user_id") if "user_id" in entry else None
-    channel_name = str(entry["channel_name"]).strip().lstrip("#")
-    channel_id = _parse_id(entry, "channel_id")
+    channels = {_parse_id(channel, "id"): str(channel["name"]).strip().lstrip("#")
+                for channel in entry["channels"]}
     keyword = str(entry["keyword"]).strip().lower()
     amount = entry["amount_per_month"]
-    if not (username and channel_name and keyword):  # an empty keyword would match every message
-        raise ValueError("username, channel_name and keyword must not be empty")
+    if not (username and keyword):  # an empty keyword would match every message
+        raise ValueError("username and keyword must not be empty")
+    if not channels or not all(channels.values()):
+        raise ValueError("channels needs at least one channel, each with a name and an id")
     if type(amount) is not int or amount < 0:
         raise ValueError("amount_per_month must be a whole number >= 0")
-    return Rule(username, user_id, channel_name, channel_id, keyword, amount)
+    return Rule(username, user_id, channels, keyword, amount)
 
 
 def load_rules(file_path) -> list:
@@ -57,7 +59,10 @@ def load_rules(file_path) -> list:
     rules = []
     for number, entry in enumerate(entries, start=1):
         try:
-            rules.append(_parse_rule(entry))
+            rule = _parse_rule(entry)
+            if _usage_key(rule) in map(_usage_key, rules):
+                raise ValueError(f"{rule.username} already has a rule for '{rule.keyword}', add the channels there")
+            rules.append(rule)
         except KeyError as e:
             raise ValueError(f"{file_path}: rule {number}: missing {e}") from e
         except (TypeError, ValueError) as e:
@@ -66,7 +71,17 @@ def load_rules(file_path) -> list:
 
 
 def _usage_key(rule) -> str:
-    return f"{rule.user_id or rule.username}|{rule.channel_id}|{rule.keyword}"
+    return f"{rule.user_id or rule.username}|{rule.keyword}"
+
+
+def parse_message_reference(text) -> Optional[tuple]:
+    """(channel ID or None, message ID) from a message ID, "channelID-messageID"
+    (what Discord copies with shift) or a message link. None if it is neither."""
+    match = re.fullmatch(r"(?:.*?(\d+)[/-])?(\d+)", text.strip())
+    if not match:
+        return None
+    channel_id, message_id = match.groups()
+    return channel_id and int(channel_id), int(message_id)
 
 
 class Quota:
@@ -74,15 +89,21 @@ class Quota:
 
     def __init__(self, file_path):
         self._file_path = file_path
-        self._used = {}  # {"2026-01": {"user|channel_id|keyword": count}}
+        self._used = {}  # {"2026-01": {"user|keyword": [message ID, ...]}}
         if os.path.exists(file_path):
             with open(file_path, 'r', encoding='utf-8') as file:
                 self._used = json.load(file)
 
-    def count(self, rule, month) -> int:
-        return self._used.get(month, {}).get(_usage_key(rule), 0)
+    def _message_ids(self, rule, month) -> list:
+        return self._used.get(month, {}).get(_usage_key(rule), [])
 
-    def use(self, rules, month):
+    def count(self, rule, month) -> int:
+        return len(self._message_ids(rule, month))
+
+    def is_counted(self, rule, month, message_id) -> bool:
+        return message_id in self._message_ids(rule, month)
+
+    def use(self, rules, month, message_id):
         """Count one message against all `rules`. If one of them has no quota left,
         nothing is counted and that rule is returned, otherwise None."""
         for rule in rules:
@@ -90,7 +111,7 @@ class Quota:
                 return rule
         used = self._used.setdefault(month, {})
         for rule in rules:
-            used[_usage_key(rule)] = self.count(rule, month) + 1
+            used.setdefault(_usage_key(rule), []).append(message_id)
         self._save()
         return None
 
@@ -102,11 +123,20 @@ class Quota:
         os.replace(temp_path, self._file_path)
 
 
-def format_usage(rules, quota, month) -> str:
-    """Table of all rules and how much of each quota is used in `month`."""
-    rows = [("user", "channel", "keyword", "limit", "this month")]
-    rows += [(rule.username, rule.channel_name, rule.keyword,
+def usage_tables(rules, quota, month) -> list:
+    """All rules and how much of each quota is used in `month`, as one or more
+    tables that each fit into a Discord message (2000 chars)."""
+    rows = [("user", "channels", "keyword", "limit", "this month")]
+    rows += [(rule.username, ", ".join(rule.channels.values()), rule.keyword,
               str(rule.amount_per_month), str(quota.count(rule, month))) for rule in rules]
     widths = [max(len(cell) for cell in column) for column in zip(*rows)]
-    lines = ["  ".join(cell.ljust(width) for cell, width in zip(row, widths)).rstrip() for row in rows]
-    return "```\n" + "\n".join(lines) + "\n```"
+    header, *lines = ["  ".join(cell.ljust(width) for cell, width in zip(row, widths)).rstrip() for row in rows]
+    tables = []
+    table = header
+    for line in lines:
+        if len(table) + len(line) > 1900:
+            tables.append(table)
+            table = header
+        table += "\n" + line
+    tables.append(table)
+    return [f"```\n{table}\n```" for table in tables]

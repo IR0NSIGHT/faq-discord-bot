@@ -11,7 +11,7 @@ from datetime import datetime, timezone
 import interactions
 
 from faq_core import handle_faq, load_faq_json
-from moderation import Quota, format_usage, load_rules
+from moderation import Quota, load_rules, parse_message_reference, usage_tables
 
 
 def read_file_as_string(file_path):
@@ -30,7 +30,6 @@ moderator_path = "./moderator.json"
 moderation_state_path = "./moderation_state.json"
 mod_log_channel_id = 1287738764445356084       # every moderated message is copied here before it is deleted
 max_upload_bytes = 10 * 1024 * 1024            # Discord's upload limit for bots in unboosted servers
-rules_per_message = 15                         # keeps the /faq_moderate table below Discord's 2000 chars
 faq_list = load_faq_json(faq_dict_path)
 moderation_rules = load_rules(moderator_path)
 moderation_quota = Quota(moderation_state_path)
@@ -218,29 +217,72 @@ thread_types = (
     interactions.ChannelType.PUBLIC_THREAD,
     interactions.ChannelType.PRIVATE_THREAD,
 )
+# Discord error codes: unknown channel, unknown message, channel without messages (forum)
+message_not_here_codes = (10003, 10008, 50008)
 
 
 @bot.event
 async def on_message_create(message: interactions.Message):
+    await moderate(message)
+
+
+async def moderate(message) -> str:
+    """Count the message or, if the quota is used up, remove it. Returns what was done."""
     rules = [rule for rule in moderation_rules
              if rule.matches_message(message.author.id, message.author.username, message.content or "")]
     if not rules:
-        return
+        return "nothing to do: no rule matches its author and text"
     channel = await interactions.get(bot, interactions.Channel, object_id=int(message.channel_id))
     channel_ids = [int(channel.id)]
     if channel.type in thread_types:  # a rule for a channel also covers its threads and forum posts
         channel_ids.append(int(channel.parent_id))
-    rules = [rule for rule in rules if rule.channel_id in channel_ids]
+    rules = [rule for rule in rules if any(channel_id in rule.channels for channel_id in channel_ids)]
     if not rules:
-        return
-    exceeded = moderation_quota.use(rules, message.timestamp.strftime("%Y-%m"))
+        return f"nothing to do: the author's rule doesn't cover {channel.mention}"
+    month = message.timestamp.strftime("%Y-%m")
+    message_id = str(message.id)
+    rules = [rule for rule in rules if not moderation_quota.is_counted(rule, month, message_id)]
+    if not rules:
+        return "nothing to do: it was already counted"
+    exceeded = moderation_quota.use(rules, month, message_id)
     if exceeded:
-        await remove_message(message, channel, exceeded)
+        return await remove_message(message, channel, exceeded)
+    return "counted: " + ", ".join(
+        f'{rule.username} used "{rule.keyword}" {moderation_quota.count(rule, month)} of '
+        f"{rule.amount_per_month} times in {month}" for rule in rules)
 
 
-async def remove_message(message, channel, rule):
+async def find_message(guild_id, channel_id, message_id):
+    """Discord can only look up a message within a channel. Without `channel_id`,
+    search all moderated channels and their active threads. None if not found."""
+    if channel_id:
+        channel_ids = [channel_id]
+    else:
+        moderated = {channel_id for rule in moderation_rules for channel_id in rule.channels}
+        threads = (await bot._http.list_active_threads(guild_id))["threads"]
+        channel_ids = [
+            message_id,  # the first message of a forum post has the same ID as the post
+            *moderated,
+            *(int(thread["id"]) for thread in threads if int(thread["parent_id"]) in moderated),
+        ]
+    error = None
+    for channel_id in channel_ids:
+        try:
+            # not from the cache: the message may have been edited or deleted since
+            return await interactions.get(bot, interactions.Message, parent_id=channel_id,
+                                          object_id=message_id, force="http")
+        except interactions.LibraryException as e:
+            if e.code not in message_not_here_codes:
+                error = e  # e.g. no access to this channel, it may still be in another one
+    if error:
+        raise error
+    return None
+
+
+async def remove_message(message, channel, rule) -> str:
     """Copy the message to the mod log, delete it, then tell the author why.
-    If it can't be logged it is not deleted, so no deletion goes unrecorded."""
+    If it can't be logged it is not deleted, so no deletion goes unrecorded.
+    Returns what was done."""
     author = message.author
     reason = f'exceeded the monthly quota of {rule.amount_per_month} for "{rule.keyword}"'
     try:
@@ -259,20 +301,22 @@ async def remove_message(message, channel, rule):
             await log_attachment(mod_log, attachment)
     except Exception as e:
         print(f"mod log failed, message {message.id} not deleted: {e}")
-        return
+        return f"not deleted, writing to the mod log failed: {e}"
 
     try:
         await message.delete(reason=reason)
     except Exception as e:
         await mod_log.send(f"⚠️ The message above could not be deleted: {e}")
-        return
+        return f"could not be deleted: {e}"
 
     try:
+        quota_channels = ", ".join(f"<#{channel_id}>" for channel_id in rule.channels)
         await author.send(
             f"Your message in {channel.mention} was deleted because you {reason}. "
-            "The quota resets at the start of next month (UTC).")
+            f"The quota counts your posts in {quota_channels} and resets at the start of each month (UTC).")
     except Exception as e:  # e.g. the user doesn't accept DMs
         await mod_log.send(f"⚠️ {author.username} could not be informed by DM: {e}")
+    return f"deleted: {author.username} {reason}"
 
 
 async def log_attachment(mod_log, attachment):
@@ -430,9 +474,39 @@ async def faq_moderate(ctx: interactions.CommandContext):
         await ctx.send("no moderation rules defined", ephemeral=True)
         return
     month = datetime.now(timezone.utc).strftime("%Y-%m")
-    for start in range(0, len(moderation_rules), rules_per_message):
-        rules = moderation_rules[start:start + rules_per_message]
-        await ctx.send(format_usage(rules, moderation_quota, month), ephemeral=True)
+    for table in usage_tables(moderation_rules, moderation_quota, month):
+        await ctx.send(table, ephemeral=True)
+
+
+@bot.command(
+    name="faq_moderate_inspect",
+    description="Apply the moderation rules to a message the bot missed: count it or delete it.",
+    options=[
+        interactions.Option(
+            name="message_id",
+            description="ID or link of the message",
+            type=interactions.OptionType.STRING,
+            required=True,
+        ),
+    ],
+    default_member_permissions=interactions.Permissions.MANAGE_MESSAGES,
+)
+async def faq_moderate_inspect(ctx: interactions.CommandContext, message_id: str):
+    if not moderation_rules:
+        await ctx.send("no moderation rules defined", ephemeral=True)
+        return
+    reference = parse_message_reference(message_id)
+    if not reference:
+        await ctx.send("that is not a message ID or link", ephemeral=True)
+        return
+    await ctx.defer(ephemeral=True)  # searching can take longer than the 3s Discord waits
+    try:
+        message = await find_message(int(ctx.guild_id), *reference)
+        result = await moderate(message) if message else (
+            "message not found in the moderated channels. If it is in an archived thread, use its link instead")
+    except interactions.LibraryException as e:
+        result = f"failed: {e}"
+    await ctx.send(result, ephemeral=True)
 
 
 @bot.command(
