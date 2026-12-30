@@ -29,6 +29,7 @@ log_channel_id = None                          # channel ID (int) for startup/sh
 moderator_path = "./moderator.json"
 moderation_state_path = "./moderation_state.json"
 mod_log_channel_id = 1287738764445356084       # every moderated message is copied here before it is deleted
+faq_bot_log_channel_id = 1227256262928896032   # the only channel where /faq_moderate works, its reply is public
 max_upload_bytes = 10 * 1024 * 1024            # Discord's upload limit for bots in unboosted servers
 faq_list = load_faq_json(faq_dict_path)
 moderation_rules = load_rules(moderator_path)
@@ -248,7 +249,8 @@ async def moderate(message) -> str:
     if exceeded:
         return await remove_message(message, channel, exceeded)
     return "counted: " + ", ".join(
-        f'{rule.username} used "{rule.keyword}" {moderation_quota.count(rule, month)} of '
+        f'{message.author.mention} ({message.author.username}) used "{rule.keyword}" '
+        f"{moderation_quota.count(rule, month)} of "
         f"{rule.amount_per_month} times in {month}" for rule in rules)
 
 
@@ -316,7 +318,7 @@ async def remove_message(message, channel, rule) -> str:
             f"The quota counts your posts in {quota_channels} and resets at the start of each month (UTC).")
     except Exception as e:  # e.g. the user doesn't accept DMs
         await mod_log.send(f"⚠️ {author.username} could not be informed by DM: {e}")
-    return f"deleted: {author.username} {reason}"
+    return f"deleted: {author.mention} ({author.username}) {reason}"
 
 
 async def log_attachment(mod_log, attachment):
@@ -463,19 +465,37 @@ async def faq_change_key(ctx: interactions.CommandContext, old_key: str, new_key
 
 
 
+async def server_names(guild_id, user_ids) -> dict:
+    """{user ID: name shown in the server} for all users that could be looked up."""
+    names = {}
+    for user_id in user_ids:
+        try:
+            member = await bot._http.get_member(guild_id, user_id)
+        except Exception as e:  # e.g. the user left the server
+            print(f"no server name for user {user_id}: {e}")
+            continue
+        user = member["user"]
+        names[user_id] = member.get("nick") or user.get("global_name") or user["username"]
+    return names
+
+
 @bot.command(
     name="faq_moderate",
     description="Show the moderation rules and how often each was used this month.",
     default_member_permissions=interactions.Permissions.MANAGE_MESSAGES,
 )
 async def faq_moderate(ctx: interactions.CommandContext):
-    # ephemeral: only the caller sees who is being moderated
-    if not moderation_rules:
-        await ctx.send("no moderation rules defined", ephemeral=True)
+    if int(ctx.channel_id) != faq_bot_log_channel_id:
+        await ctx.send(f"/faq_moderate only works in <#{faq_bot_log_channel_id}>", ephemeral=True)
         return
+    if not moderation_rules:
+        await ctx.send("no moderation rules defined")
+        return
+    await ctx.defer()  # looking up the names can take longer than the 3s Discord waits
+    names = await server_names(int(ctx.guild_id), {rule.user_id for rule in moderation_rules if rule.user_id})
     month = datetime.now(timezone.utc).strftime("%Y-%m")
-    for table in usage_tables(moderation_rules, moderation_quota, month):
-        await ctx.send(table, ephemeral=True)
+    for table in usage_tables(moderation_rules, names, moderation_quota, month):
+        await ctx.send(table)
 
 
 @bot.command(

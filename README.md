@@ -59,6 +59,7 @@ Channel IDs:
 | showcase-talk | 943578707635871864  |
 | bot-test      | 982011890387529769  |
 | mod-log       | 1287738764445356084 |
+| faq-bot-log   | 1227256262928896032 |
 
 Further messages are copied to the mod log (mod_log_channel_id in main.py) with
 the reason, deleted, and the user is informed by DM. If the mod log can't be
@@ -66,7 +67,10 @@ written, the message is not deleted. Edits to existing messages are not checked
 automatically, use /faq_moderate_inspect for them.
 
 /faq_moderate (needs Manage Messages) lists every rule with its limit and the
-number of allowed messages so far this month. Only the caller sees the reply.
+number of allowed messages so far this month. It shows the user's current name in
+the server ("-" if they left or the rule has no user_id) and the username from
+moderator.json. Everyone in the channel sees the reply, so it only works in
+faq-bot-log (faq_bot_log_channel_id in main.py).
 
 /faq_moderate_inspect <message ID or link> (needs Manage Messages) applies the
 rules to a message the bot missed, e.g. while it was offline. It counts for the

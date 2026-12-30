@@ -123,11 +123,13 @@ class Quota:
         os.replace(temp_path, self._file_path)
 
 
-def usage_tables(rules, quota, month) -> list:
+def usage_tables(rules, server_names, quota, month) -> list:
     """All rules and how much of each quota is used in `month`, as one or more
-    tables that each fit into a Discord message (2000 chars)."""
-    rows = [("user", "channels", "keyword", "limit", "this month")]
-    rows += [(rule.username, ", ".join(rule.channels.values()), rule.keyword,
+    tables that each fit into a Discord message (2000 chars).
+    `server_names`: {user ID: name shown in the server}, "-" is shown for missing ones."""
+    rows = [("server name", "username", "channels", "keyword", "limit", "this month")]
+    rows += [(server_names.get(rule.user_id, "-").replace("`", "'"),  # ` could end the code block
+              rule.username, ", ".join(rule.channels.values()), rule.keyword,
               str(rule.amount_per_month), str(quota.count(rule, month))) for rule in rules]
     widths = [max(len(cell) for cell in column) for column in zip(*rows)]
     header, *lines = ["  ".join(cell.ljust(width) for cell, width in zip(row, widths)).rstrip() for row in rows]
