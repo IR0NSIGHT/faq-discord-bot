@@ -6,11 +6,12 @@ import subprocess
 import sys
 import threading
 import time
+from datetime import datetime, timezone
 
 import interactions
 
 from faq_core import handle_faq, load_faq_json
-from moderation import Quota, load_rules
+from moderation import Quota, format_usage, load_rules
 
 
 def read_file_as_string(file_path):
@@ -29,6 +30,7 @@ moderator_path = "./moderator.json"
 moderation_state_path = "./moderation_state.json"
 mod_log_channel_id = 1287738764445356084       # every moderated message is copied here before it is deleted
 max_upload_bytes = 10 * 1024 * 1024            # Discord's upload limit for bots in unboosted servers
+rules_per_message = 15                         # keeps the /faq_moderate table below Discord's 2000 chars
 faq_list = load_faq_json(faq_dict_path)
 moderation_rules = load_rules(moderator_path)
 moderation_quota = Quota(moderation_state_path)
@@ -415,6 +417,22 @@ async def faq_change_key(ctx: interactions.CommandContext, old_key: str, new_key
         await ctx.send(f"invalid key: {old_key}")
 
 
+
+
+@bot.command(
+    name="faq_moderate",
+    description="Show the moderation rules and how often each was used this month.",
+    default_member_permissions=interactions.Permissions.MANAGE_MESSAGES,
+)
+async def faq_moderate(ctx: interactions.CommandContext):
+    # ephemeral: only the caller sees who is being moderated
+    if not moderation_rules:
+        await ctx.send("no moderation rules defined", ephemeral=True)
+        return
+    month = datetime.now(timezone.utc).strftime("%Y-%m")
+    for start in range(0, len(moderation_rules), rules_per_message):
+        rules = moderation_rules[start:start + rules_per_message]
+        await ctx.send(format_usage(rules, moderation_quota, month), ephemeral=True)
 
 
 @bot.command(

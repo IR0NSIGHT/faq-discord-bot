@@ -65,6 +65,10 @@ def load_rules(file_path) -> list:
     return rules
 
 
+def _usage_key(rule) -> str:
+    return f"{rule.user_id or rule.username}|{rule.channel_id}|{rule.keyword}"
+
+
 class Quota:
     """Allowed messages per month and rule, persisted so restarts don't reset them."""
 
@@ -75,16 +79,18 @@ class Quota:
             with open(file_path, 'r', encoding='utf-8') as file:
                 self._used = json.load(file)
 
+    def count(self, rule, month) -> int:
+        return self._used.get(month, {}).get(_usage_key(rule), 0)
+
     def use(self, rules, month):
         """Count one message against all `rules`. If one of them has no quota left,
         nothing is counted and that rule is returned, otherwise None."""
-        used = self._used.setdefault(month, {})
-        keys = [f"{rule.user_id or rule.username}|{rule.channel_id}|{rule.keyword}" for rule in rules]
-        for rule, key in zip(rules, keys):
-            if used.get(key, 0) >= rule.amount_per_month:
+        for rule in rules:
+            if self.count(rule, month) >= rule.amount_per_month:
                 return rule
-        for key in keys:
-            used[key] = used.get(key, 0) + 1
+        used = self._used.setdefault(month, {})
+        for rule in rules:
+            used[_usage_key(rule)] = self.count(rule, month) + 1
         self._save()
         return None
 
@@ -94,3 +100,13 @@ class Quota:
         with open(temp_path, 'w', encoding='utf-8') as file:
             json.dump(self._used, file, indent=4)
         os.replace(temp_path, self._file_path)
+
+
+def format_usage(rules, quota, month) -> str:
+    """Table of all rules and how much of each quota is used in `month`."""
+    rows = [("user", "channel", "keyword", "limit", "this month")]
+    rows += [(rule.username, rule.channel_name, rule.keyword,
+              str(rule.amount_per_month), str(quota.count(rule, month))) for rule in rules]
+    widths = [max(len(cell) for cell in column) for column in zip(*rows)]
+    lines = ["  ".join(cell.ljust(width) for cell, width in zip(row, widths)).rstrip() for row in rows]
+    return "```\n" + "\n".join(lines) + "\n```"

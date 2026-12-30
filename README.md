@@ -61,6 +61,9 @@ Further messages are copied to the mod log (mod_log_channel_id in main.py) with
 the reason, deleted, and the user is informed by DM. If the mod log can't be
 written, the message is not deleted. Edits to existing messages are not checked.
 
+/faq_moderate (needs Manage Messages) lists every rule with its limit and the
+number of allowed messages so far this month. Only the caller sees the reply.
+
 Rules are read at startup, so restart the bot (/faq_stop) after changing them. An
 invalid moderator.json stops the bot from starting and prints the faulty rule.
 moderator.json is not committed because this repo is public: create it on the
