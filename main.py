@@ -10,6 +10,7 @@ import time
 import interactions
 
 from faq_core import handle_faq, load_faq_json
+from moderation import Quota, load_rules
 
 
 def read_file_as_string(file_path):
@@ -24,7 +25,13 @@ git_token_path = "./git_token"
 repo_slug = "IR0NSIGHT/faq-discord-bot"      # for the authenticated push URL
 push_interval_seconds = 86400                 # once a day
 log_channel_id = None                          # channel ID (int) for startup/shutdown messages; None disables them
+moderator_path = "./moderator.json"
+moderation_state_path = "./moderation_state.json"
+mod_log_channel_id = 1287738764445356084       # every moderated message is copied here before it is deleted
+max_upload_bytes = 10 * 1024 * 1024            # Discord's upload limit for bots in unboosted servers
 faq_list = load_faq_json(faq_dict_path)
+moderation_rules = load_rules(moderator_path)
+moderation_quota = Quota(moderation_state_path)
 reserved = ["list"]
 git_lock = threading.Lock()                   # serialize faq.json writes vs. git add
 
@@ -162,8 +169,14 @@ def del_faq(key):
 
 
 token = read_file_as_string(key_file_path)
+intents = interactions.Intents.DEFAULT
+if moderation_rules:
+    # Privileged: Discord refuses the connection unless it is enabled in the
+    # Developer Portal, so only ask for it when there is something to moderate.
+    intents |= interactions.Intents.GUILD_MESSAGE_CONTENT
 bot = interactions.Client(token=token,
-                          default_scope=474510862514782208)
+                          default_scope=474510862514782208,
+                          intents=intents)
 
 _bot_loop = None  # captured on_start so background threads can post to Discord
 
@@ -196,6 +209,79 @@ async def on_start():
     global _bot_loop
     _bot_loop = asyncio.get_running_loop()
     await announce("✅ FAQ bot started")
+
+
+thread_types = (
+    interactions.ChannelType.ANNOUNCEMENT_THREAD,
+    interactions.ChannelType.PUBLIC_THREAD,
+    interactions.ChannelType.PRIVATE_THREAD,
+)
+
+
+@bot.event
+async def on_message_create(message: interactions.Message):
+    rules = [rule for rule in moderation_rules
+             if rule.matches_message(message.author.id, message.author.username, message.content or "")]
+    if not rules:
+        return
+    channel = await interactions.get(bot, interactions.Channel, object_id=int(message.channel_id))
+    channel_ids = [int(channel.id)]
+    if channel.type in thread_types:  # a rule for a channel also covers its threads and forum posts
+        channel_ids.append(int(channel.parent_id))
+    rules = [rule for rule in rules if rule.channel_id in channel_ids]
+    if not rules:
+        return
+    exceeded = moderation_quota.use(rules, message.timestamp.strftime("%Y-%m"))
+    if exceeded:
+        await remove_message(message, channel, exceeded)
+
+
+async def remove_message(message, channel, rule):
+    """Copy the message to the mod log, delete it, then tell the author why.
+    If it can't be logged it is not deleted, so no deletion goes unrecorded."""
+    author = message.author
+    reason = f'exceeded the monthly quota of {rule.amount_per_month} for "{rule.keyword}"'
+    try:
+        mod_log = await interactions.get(bot, interactions.Channel, object_id=mod_log_channel_id)
+        # an embed fits the longest possible message (4000 chars) and never pings anyone
+        await mod_log.send(embeds=interactions.Embed(
+            title="Message deleted",
+            description=message.content,
+            fields=[
+                interactions.EmbedField(name="User", value=f"{author.mention} ({author.username}, {author.id})"),
+                interactions.EmbedField(name="Channel", value=channel.mention),
+                interactions.EmbedField(name="Reason", value=reason),
+            ],
+        ))
+        for attachment in message.attachments or []:
+            await log_attachment(mod_log, attachment)
+    except Exception as e:
+        print(f"mod log failed, message {message.id} not deleted: {e}")
+        return
+
+    try:
+        await message.delete(reason=reason)
+    except Exception as e:
+        await mod_log.send(f"⚠️ The message above could not be deleted: {e}")
+        return
+
+    try:
+        await author.send(
+            f"Your message in {channel.mention} was deleted because you {reason}. "
+            "The quota resets at the start of next month (UTC).")
+    except Exception as e:  # e.g. the user doesn't accept DMs
+        await mod_log.send(f"⚠️ {author.username} could not be informed by DM: {e}")
+
+
+async def log_attachment(mod_log, attachment):
+    """Re-upload an attachment; its original URL dies together with the message."""
+    try:
+        if attachment.size > max_upload_bytes:
+            raise ValueError("too large to copy")
+        file = interactions.File(attachment.filename, fp=await attachment.download())
+        await mod_log.send(files=file)
+    except Exception as e:
+        await mod_log.send(f"⚠️ Attachment `{attachment.filename}` ({attachment.size} bytes) not saved: {e}")
 
 
 @bot.command(
